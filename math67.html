@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>因式分解機 - 何宜璟</title>
+    <style>
+        /* 延續你的駭客矩陣綠黑風格 */
+        body {
+            background-color: #000;
+            color: #0f0;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            border: 1px solid #0f0;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+            background: rgba(0, 10, 0, 0.85);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+        }
+
+        h2 {
+            margin-top: 0;
+            text-shadow: 0 0 5px #0f0;
+        }
+
+        .equation-box {
+            font-size: 1.2rem;
+            margin: 20px 0;
+        }
+
+        /* 讓輸入框小巧精緻 */
+        input {
+            background: #000;
+            border: 1px solid #0f0;
+            color: #0f0;
+            padding: 5px;
+            width: 50px;
+            text-align: center;
+            font-size: 1.1rem;
+            border-radius: 4px;
+        }
+
+        input:focus {
+            outline: none;
+            box-shadow: 0 0 8px #0f0;
+        }
+
+        button {
+            background: #0f0;
+            color: #000;
+            border: none;
+            padding: 8px 20px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-top: 15px;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #000;
+            color: #0f0;
+            border: 1px solid #0f0;
+            box-shadow: 0 0 10px #0f0;
+        }
+
+        #result {
+            margin-top: 25px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            min-height: 30px;
+            text-shadow: 0 0 3px #0f0;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>二次式因式分解機</h2>
+    <p>適用於：x² + bx + c = 0</p>
+    
+    <div class="equation-box">
+        x² + 
+        <input type="number" id="inputB" placeholder="b" value="5"> x + 
+        <input type="number" id="inputC" placeholder="c" value="6">
+    </div>
+
+    <button onclick="runFactorize()">開始分解</button>
+
+    <div id="result">點擊按鈕查看結果</div>
+</div>
+
+<script>
+function factorizeQuadratic(b, c) {
+    // 邊界條件：如果 c 是 0，直接提 x 出來 -> x(x + b)
+    if (c === 0) {
+        if (b === 0) return "x²";
+        let signB = b > 0 ? `+ ${b}` : `- ${Math.abs(b)}`;
+        return `x(x ${signB})`;
+    }
+
+    // 十字交乘核心邏輯：窮舉 c 的所有可能因數 p
+    for (let p = -Math.abs(c); p <= Math.abs(c); p++) {
+        if (p === 0) continue;
+        
+        // 如果 p 是 c 的因數
+        if (c % p === 0) {
+            let q = c / p;
+            
+            // 檢查相加是否等於 b
+            if (p + q === b) {
+                // 格式化正負號，讓網頁顯示得更漂亮
+                let signP = p >= 0 ? `+ ${p}` : `- ${Math.abs(p)}`;
+                let signQ = q >= 0 ? `+ ${q}` : `- ${Math.abs(q)}`;
+                
+                return `(x ${signP})(x ${signQ})`;
+            }
+        }
+    }
+    return "在整數範圍內無法因式分解";
+}
+
+function runFactorize() {
+    // 抓取網頁上輸入的值，轉成整數
+    let b = parseInt(document.getElementById('inputB').value);
+    let c = parseInt(document.getElementById('inputC').value);
+
+    // 防呆機制：沒輸入的話當作 0
+    if (isNaN(b)) b = 0;
+    if (isNaN(c)) c = 0;
+
+    // 執行運算並渲染到畫面上
+    let output = factorizeQuadratic(b, c);
+    document.getElementById('result').innerText = output;
+}
+</script>
+
+</body>
+</html>
